@@ -40,3 +40,17 @@ Tarayıcı üzerinde sunucu ve veritabanı gerektirmeden çalışan önceliklend
 - Saf JavaScript (Vanilla JS)
 - Canvas 2D API & SVG Filters (`feDisplacementMap`, `feColorMatrix`)
 - Tarayıcı `localStorage` API
+
+## Ekran Görüntüleri
+<img width="1917" height="910" alt="image" src="https://github.com/user-attachments/assets/ff27c825-9ee6-4b40-8e90-1ae4ad8de605" />
+
+<img width="1914" height="906" alt="image" src="https://github.com/user-attachments/assets/b7546bb3-a0c1-4514-97c2-71161a9006e5" />
+
+<img width="1913" height="909" alt="image" src="https://github.com/user-attachments/assets/5a84051d-ef27-4fa5-a19c-4edb214d7562" />
+
+<img width="1121" height="142" alt="image" src="https://github.com/user-attachments/assets/a926b72d-61e0-4514-9eb2-9e1a514cb43e" />
+
+<img width="1916" height="912" alt="image" src="https://github.com/user-attachments/assets/4441a0d2-d928-46e7-85e9-a2428f619069" />
+
+<img width="1915" height="911" alt="image" src="https://github.com/user-attachments/assets/99526663-6477-485b-8bed-144ffd74b7e7" />
+
