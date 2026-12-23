@@ -1,6 +1,6 @@
-# ERP & IT İş Takip Paneli
+# ERP & IT İş Takip Paneli (Mini Ai Projesi)
 
-Tarayıcı üzerinde sunucu ve veritabanı gerektirmeden çalışan, **iOS 27 Liquid Glass** esintili önceliklendirme, not alma ve AI destekli iş takip paneli.
+Tarayıcı üzerinde sunucu ve veritabanı gerektirmeden çalışan önceliklendirme, not alma ve AI destekli iş takip paneli.
 
 ## Özellikler
 
