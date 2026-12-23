@@ -1,0 +1,737 @@
+/* =====================================================================
+   APPLE LIQUID GLASS v10 — iOS 27 Minimalist Optik Cam
+   (İnce monokrom speküler saç teli kenarlar, sıfır Vista parlaması,
+    gerçek Snell kenar kırılması + zarif derinlik gölgeleri)
+   ===================================================================== */
+:root{
+  --g:34%;
+  --b1:var(--accent);
+  --b2:#3B82F6;
+  --b3:var(--accent2);
+  --lg-ease:cubic-bezier(.22,1,.36,1);
+  --lg-rim-a:.85;
+}
+
+/* ----- Akışkan Animasyonlu Liquid Glass Arka Planı ----- */
+body::before{
+  content:"";
+  display:block !important;
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  filter:none !important;
+  animation:none !important;
+  opacity:calc(var(--pat) * .08);
+  background:radial-gradient(color-mix(in srgb,var(--text) 32%,transparent) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+body::after{
+  display:none !important;
+  animation:none !important;
+}
+#lgBgStage{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  opacity:1;
+  transition:opacity .35s ease;
+}
+#lgBgStage .lg-orb{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(66px);
+  will-change:transform;
+  mix-blend-mode:screen;
+  opacity:.58;
+}
+#lgBgStage .lg-orb.o1{
+  width:52vw;
+  height:52vw;
+  min-width:340px;
+  min-height:340px;
+  max-width:720px;
+  max-height:720px;
+  top:-16%;
+  left:-10%;
+  background:radial-gradient(circle at 42% 42%,
+    color-mix(in srgb,var(--b1) 82%,transparent) 0%,
+    color-mix(in srgb,var(--b1) 36%,transparent) 46%,
+    transparent 74%);
+  animation:lgOrb1 16s ease-in-out infinite alternate !important;
+}
+#lgBgStage .lg-orb.o2{
+  width:46vw;
+  height:46vw;
+  min-width:300px;
+  min-height:300px;
+  max-width:650px;
+  max-height:650px;
+  top:-10%;
+  right:-10%;
+  background:radial-gradient(circle at 55% 45%,
+    color-mix(in srgb,var(--b2) 78%,transparent) 0%,
+    color-mix(in srgb,var(--b2) 32%,transparent) 48%,
+    transparent 74%);
+  animation:lgOrb2 20s ease-in-out infinite alternate !important;
+}
+#lgBgStage .lg-orb.o3{
+  width:50vw;
+  height:50vw;
+  min-width:320px;
+  min-height:320px;
+  max-width:680px;
+  max-height:680px;
+  bottom:-20%;
+  left:18%;
+  background:radial-gradient(circle at 50% 50%,
+    color-mix(in srgb,var(--b3) 74%,transparent) 0%,
+    color-mix(in srgb,var(--b3) 28%,transparent) 48%,
+    transparent 74%);
+  animation:lgOrb3 23s ease-in-out infinite alternate !important;
+}
+#lgBgStage .lg-orb.o4{
+  width:38vw;
+  height:38vw;
+  min-width:260px;
+  min-height:260px;
+  max-width:520px;
+  max-height:520px;
+  bottom:6%;
+  right:4%;
+  opacity:.44;
+  background:radial-gradient(circle at 50% 50%,
+    color-mix(in srgb,var(--b1) 58%,var(--b2)) 0%,
+    color-mix(in srgb,var(--b2) 24%,transparent) 52%,
+    transparent 75%);
+  animation:lgOrb4 14s ease-in-out infinite alternate !important;
+}
+html[data-mode=light] #lgBgStage .lg-orb{
+  mix-blend-mode:normal;
+  filter:blur(74px);
+  opacity:.34;
+}
+html[data-mode=light] #lgBgStage .lg-orb.o4{opacity:.25}
+html.lg-solid-bg #lgBgStage,
+html[data-fx=off] #lgBgStage{
+  opacity:0 !important;
+}
+html.lg-solid-bg #lgBgStage .lg-orb,
+html[data-fx=off] #lgBgStage .lg-orb{
+  animation:none !important;
+}
+@keyframes lgOrb1{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  35%{transform:translate3d(18vw,10vh,0) scale(1.14)}
+  70%{transform:translate3d(8vw,24vh,0) scale(.92)}
+  100%{transform:translate3d(26vw,14vh,0) scale(1.08)}
+}
+@keyframes lgOrb2{
+  0%{transform:translate3d(0,0,0) scale(1.05)}
+  40%{transform:translate3d(-20vw,16vh,0) scale(.90)}
+  75%{transform:translate3d(-10vw,30vh,0) scale(1.16)}
+  100%{transform:translate3d(-26vw,8vh,0) scale(.98)}
+}
+@keyframes lgOrb3{
+  0%{transform:translate3d(0,0,0) scale(.96)}
+  35%{transform:translate3d(-14vw,-18vh,0) scale(1.14)}
+  70%{transform:translate3d(16vw,-10vh,0) scale(.92)}
+  100%{transform:translate3d(22vw,-24vh,0) scale(1.10)}
+}
+@keyframes lgOrb4{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(-18vw,-20vh,0) scale(1.18)}
+  100%{transform:translate3d(-8vw,-6vh,0) scale(.88)}
+}
+
+/* ----- SVG Filter Host (display:none olmamalı; Chromium aksi halde kapatır) ----- */
+#lg-svg-defs{
+  position:fixed;
+  top:0;
+  left:-9999px;
+  width:0;
+  height:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+
+/* ----- Üst & Alt Bar (iOS 27 İnce Speküler Cam) ----- */
+header{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.035) 0%, transparent 100%),
+    color-mix(in srgb, var(--bar) max(56%, var(--g)), transparent) !important;
+  -webkit-backdrop-filter:blur(26px) saturate(165%);
+  backdrop-filter:blur(26px) saturate(165%);
+  border-bottom:1px solid rgba(255,255,255,.07) !important;
+  box-shadow:
+    inset 0 -0.5px 0 rgba(255,255,255,.09),
+    0 8px 28px -18px rgba(0,0,0,.48) !important;
+}
+header::after{
+  content:"";
+  display:block !important;
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:1px;
+  opacity:calc(.55 * var(--lg-rim-a));
+  pointer-events:none;
+  background:linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255,255,255,.16) 28%,
+    rgba(255,255,255,.22) 50%,
+    rgba(255,255,255,.14) 76%,
+    transparent 100%
+  );
+}
+html[data-mode=light] header{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.10) 0%, transparent 100%),
+    color-mix(in srgb, var(--bar) max(76%, var(--g)), transparent) !important;
+  border-bottom-color:rgba(255,255,255,.14) !important;
+}
+
+footer{
+  background:color-mix(in srgb, var(--bar) max(68%, var(--g)), transparent) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(160%);
+  backdrop-filter:blur(24px) saturate(160%);
+  border-top:1px solid rgba(255,255,255,.07) !important;
+  box-shadow:inset 0 0.5px 0 rgba(255,255,255,.08) !important;
+  padding-left:64px;
+}
+footer::before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:0;
+  height:1px;
+  opacity:calc(.45 * var(--lg-rim-a));
+  pointer-events:none;
+  background:linear-gradient(90deg, transparent 0%, rgba(255,255,255,.15) 50%, transparent 100%);
+}
+@media(max-width:640px){footer{padding-left:20px;padding-bottom:58px}}
+
+/* ----- Tüm Cam Kartlar (iOS 27 Fısıltı İnceliğinde Yönlü Speküler Çerçeve) ----- */
+.card{
+  position:relative;
+  border-radius:calc(var(--r) + 12px) !important;
+  background:
+    linear-gradient(155deg, rgba(255,255,255,.045) 0%, rgba(255,255,255,.008) 42%, rgba(255,255,255,.018) 100%),
+    color-mix(in srgb, var(--card) var(--g), transparent) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(170%);
+  backdrop-filter:blur(28px) saturate(170%);
+  border:1px solid rgba(255,255,255,.065) !important;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255,255,255,.14),
+    0 18px 42px -24px rgba(0,0,0,.58),
+    0 2px 6px -2px rgba(0,0,0,.22) !important;
+  transition:transform .26s var(--lg-ease), border-color .24s ease, box-shadow .26s ease !important;
+}
+/* 1px yönlü monokrom cam ışık yakalaması — sol üstte çok zarif beyaz, gerisi yumuşak sönüm */
+.card::before,
+.kpi::before,
+.top3c::before{
+  content:"" !important;
+  display:block !important;
+  position:absolute !important;
+  inset:-1px !important;
+  top:-1px !important;
+  right:-1px !important;
+  bottom:-1px !important;
+  left:-1px !important;
+  width:auto !important;
+  height:auto !important;
+  border-radius:inherit !important;
+  padding:1px !important;
+  z-index:6 !important;
+  pointer-events:none !important;
+  transform:none !important;
+  opacity:var(--lg-rim-a) !important;
+  background:linear-gradient(
+    138deg,
+    rgba(255,255,255,.24) 0%,
+    rgba(255,255,255,.08) 26%,
+    rgba(255,255,255,.025) 56%,
+    rgba(255,255,255,.05) 82%,
+    rgba(255,255,255,.11) 100%
+  ) !important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite:xor !important;
+  mask-composite:exclude !important;
+}
+html[data-mode=light] .card{
+  background:
+    linear-gradient(155deg, rgba(255,255,255,.68) 0%, rgba(255,255,255,.42) 100%),
+    color-mix(in srgb, #FFFFFF calc(var(--g) + 18%), transparent) !important;
+  border-color:rgba(15,23,42,.06) !important;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255,255,255,.88),
+    0 14px 34px -20px rgba(15,23,42,.16),
+    0 1px 3px rgba(15,23,42,.04) !important;
+}
+html[data-mode=light] .card::before,
+html[data-mode=light] .kpi::before,
+html[data-mode=light] .top3c::before{
+  background:linear-gradient(
+    138deg,
+    rgba(255,255,255,.85) 0%,
+    rgba(255,255,255,.36) 32%,
+    rgba(15,23,42,.04) 64%,
+    rgba(255,255,255,.45) 100%
+  ) !important;
+}
+
+.kpi:hover,.top3c:hover{
+  transform:translateY(-2px) !important;
+  border-color:rgba(255,255,255,.11) !important;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255,255,255,.20),
+    0 22px 46px -22px rgba(0,0,0,.64),
+    0 4px 10px -4px rgba(0,0,0,.24) !important;
+}
+.kpi:hover::before,.top3c:hover::before{
+  background:linear-gradient(
+    138deg,
+    rgba(255,255,255,.32) 0%,
+    rgba(255,255,255,.11) 28%,
+    rgba(255,255,255,.04) 58%,
+    rgba(255,255,255,.15) 100%
+  ) !important;
+}
+html[data-mode=light] .kpi:hover::before,
+html[data-mode=light] .top3c:hover::before{
+  background:linear-gradient(
+    138deg,
+    rgba(255,255,255,.95) 0%,
+    rgba(255,255,255,.48) 34%,
+    rgba(15,23,42,.06) 66%,
+    rgba(255,255,255,.60) 100%
+  ) !important;
+}
+.kpi:active{transform:scale(.988) !important}
+.kpi-icon{
+  background:color-mix(in srgb, var(--k) 86%, transparent) !important;
+  box-shadow:inset 0 0.5px 0 rgba(255,255,255,.28) !important;
+  color:#fff !important;
+}
+.top3c{
+  border-color:color-mix(in srgb, var(--accent2) 14%, rgba(255,255,255,.07)) !important;
+}
+
+/* ----- iOS 27 Kapsül Butonlar (Mat-Saten Cam, Sıfır Parlak Şerit) ----- */
+.btn{
+  position:relative;
+  border-radius:999px !important;
+  background:color-mix(in srgb, var(--text) 6.5%, transparent) !important;
+  border:1px solid rgba(255,255,255,.085) !important;
+  box-shadow:inset 0 0.5px 0 rgba(255,255,255,.12) !important;
+  transition:transform .18s var(--lg-ease), background .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}
+.btn::before{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  border-radius:inherit;
+  padding:1px;
+  pointer-events:none;
+  opacity:calc(.75 * var(--lg-rim-a));
+  background:linear-gradient(
+    140deg,
+    rgba(255,255,255,.19) 0%,
+    rgba(255,255,255,.05) 38%,
+    rgba(255,255,255,.02) 70%,
+    rgba(255,255,255,.09) 100%
+  );
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+}
+.btn:hover{
+  transform:none !important;
+  background:color-mix(in srgb, var(--text) 11%, transparent) !important;
+  border-color:rgba(255,255,255,.15) !important;
+  box-shadow:inset 0 0.5px 0 rgba(255,255,255,.18) !important;
+}
+.btn:hover::before{opacity:1}
+.btn:active{transform:scale(.965) !important}
+html[data-mode=light] .btn:not(.btn-p):not(.btn-g):not(.hb){
+  background:rgba(255,255,255,.68) !important;
+  border-color:rgba(15,23,42,.08) !important;
+  box-shadow:inset 0 0.5px 0 rgba(255,255,255,.90), 0 1px 2px rgba(15,23,42,.05) !important;
+}
+html[data-mode=light] .btn:not(.btn-p):not(.btn-g):not(.hb)::before{
+  opacity:.5;
+  background:linear-gradient(140deg, rgba(255,255,255,.85) 0%, rgba(15,23,42,.04) 65%, rgba(255,255,255,.5) 100%);
+}
+.btn-p,.btn-p:hover{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.10) 0%, transparent 100%),
+    color-mix(in srgb, var(--accent2) 94%, transparent) !important;
+  border-color:color-mix(in srgb, var(--accent2) 80%, rgba(255,255,255,.18)) !important;
+  box-shadow:inset 0 0.5px 0 rgba(255,255,255,.32), 0 4px 14px -6px color-mix(in srgb, var(--accent2) 45%, transparent) !important;
+}
+.btn-g,.btn-g:hover{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.09) 0%, transparent 100%),
+    color-mix(in srgb, var(--accent) 92%, transparent) !important;
+  border-color:color-mix(in srgb, var(--accent) 80%, rgba(255,255,255,.16)) !important;
+  box-shadow:inset 0 0.5px 0 rgba(255,255,255,.26), 0 4px 14px -6px color-mix(in srgb, var(--accent) 42%, transparent) !important;
+}
+.btn-p::before,.btn-g::before{display:none}
+.hb{
+  background:rgba(255,255,255,.075) !important;
+  border-color:rgba(255,255,255,.09) !important;
+  color:rgba(255,255,255,.90) !important;
+}
+.hb:hover{
+  background:rgba(255,255,255,.135) !important;
+  border-color:rgba(255,255,255,.16) !important;
+}
+
+/* =====================================================================
+   #tabsShell & #lgTabPill — iOS 27 PÜRÜZSÜZ OPTİK CAM BALONCUĞU
+   ===================================================================== */
+.lg-tabs-shell{
+  position:relative;
+  margin:14px 14px 8px;
+  padding:4px;
+  border-radius:999px;
+  isolation:isolate;
+  overflow:visible;
+  touch-action:pan-y;
+  background:rgba(0,0,0,.20);
+  border:1px solid rgba(255,255,255,.06);
+  box-shadow:
+    inset 0 1px 3px rgba(0,0,0,.26),
+    inset 0 -0.5px 0 rgba(255,255,255,.05);
+}
+html[data-mode=light] .lg-tabs-shell{
+  background:rgba(15,23,42,.055);
+  border-color:rgba(15,23,42,.05);
+  box-shadow:
+    inset 0 1px 2.5px rgba(15,23,42,.07),
+    inset 0 -0.5px 0 rgba(255,255,255,.65);
+}
+
+#tabs{
+  position:relative !important;
+  z-index:1;
+  margin:0 !important;
+  padding:0 !important;
+  gap:2px !important;
+  border:0 !important;
+  border-radius:999px !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  scrollbar-width:none;
+}
+#tabs::-webkit-scrollbar{display:none}
+#tabs .tab{
+  position:relative;
+  z-index:1;
+  flex:1 0 auto;
+  justify-content:center;
+  border:0 !important;
+  border-radius:999px !important;
+  margin:0 !important;
+  padding:10px 16px !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:color-mix(in srgb, var(--text) 64%, transparent);
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:pointer;
+  transition:color .22s ease, opacity .22s ease !important;
+}
+#tabs .tab:hover{
+  color:var(--text);
+  background:transparent !important;
+}
+#tabs .tab.on,
+#tabs .tab.lg-scrub-hot{
+  color:var(--text) !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+html[data-mode=dark] #tabs .tab.on,
+html[data-mode=dark] #tabs .tab.lg-scrub-hot{
+  color:#FFFFFF !important;
+}
+#tabs .tab span{
+  transition:background .22s ease, color .22s ease, border-color .22s ease;
+}
+#tabs .tab.on span,
+#tabs .tab.lg-scrub-hot span{
+  background:var(--accent) !important;
+  color:#fff !important;
+  border-color:color-mix(in srgb, var(--accent) 65%, rgba(255,255,255,.2)) !important;
+}
+
+/* Kayan Optik Cam Baloncuğu — kristal berraklık, zarif iOS 27 kenar yansıması */
+#lgTabPill{
+  position:absolute;
+  top:4px;
+  left:0;
+  width:180px;
+  height:40px;
+  border-radius:999px;
+  z-index:4;
+  pointer-events:none;
+  overflow:hidden;
+  opacity:0;
+  will-change:transform,width;
+  background:radial-gradient(ellipse 76% 84% at 50% 48%, rgba(255,255,255,.015) 48%, rgba(255,255,255,.05) 86%, rgba(255,255,255,.09) 100%);
+  -webkit-backdrop-filter:brightness(1.06) contrast(1.04) saturate(130%);
+  backdrop-filter:brightness(1.06) contrast(1.04) saturate(130%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.34),
+    inset 0 -1px 1.5px rgba(255,255,255,.10),
+    0 8px 22px -10px rgba(0,0,0,.58),
+    0 1px 4px -1px rgba(0,0,0,.30);
+  transition:
+    transform .30s var(--lg-ease),
+    width .30s var(--lg-ease),
+    opacity .20s ease;
+}
+#lgTabPill.is-visible{opacity:1}
+#lgTabPill.is-instant{transition:opacity .20s ease !important}
+html.lg-svg-refract #lgTabPill{
+  -webkit-backdrop-filter:url(#lg-f-pill) brightness(1.05) contrast(1.04) saturate(128%);
+  backdrop-filter:url(#lg-f-pill) brightness(1.05) contrast(1.04) saturate(128%);
+}
+#lgTabPill::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  padding:1px;
+  background:linear-gradient(
+    145deg,
+    rgba(255,255,255,.42) 0%,
+    rgba(255,255,255,.14) 26%,
+    rgba(255,255,255,.05) 55%,
+    rgba(255,255,255,.20) 100%
+  );
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+}
+#lgTabPill::after{
+  content:"";
+  position:absolute;
+  inset:1.5px;
+  border-radius:inherit;
+  background:
+    radial-gradient(64% 30% at 50% 0%, rgba(255,255,255,.14), transparent 72%),
+    radial-gradient(56% 24% at 50% 100%, rgba(255,255,255,.06), transparent 72%);
+  pointer-events:none;
+}
+html[data-mode=light] #lgTabPill{
+  background:radial-gradient(ellipse 76% 84% at 50% 48%, rgba(255,255,255,.06) 48%, rgba(255,255,255,.24) 100%);
+  box-shadow:
+    inset 0 1px 1.2px rgba(255,255,255,.92),
+    inset 0 -0.5px 1px rgba(15,23,42,.08),
+    0 6px 18px -8px rgba(15,23,42,.20),
+    0 0 0 0.5px rgba(15,23,42,.07);
+}
+html[data-mode=light] #lgTabPill::before{
+  background:linear-gradient(
+    145deg,
+    rgba(255,255,255,.95) 0%,
+    rgba(255,255,255,.35) 38%,
+    rgba(15,23,42,.06) 68%,
+    rgba(255,255,255,.72) 100%
+  );
+}
+.lg-tabs-shell.is-scrubbing,
+.lg-tabs-shell.is-scrubbing #tabs .tab{cursor:grabbing !important}
+
+/* ----- Formlar, Çekmeceler & Bildirimler (iOS 27 İnce Cam) ----- */
+input:not([type=range]):not([type=checkbox]):not([type=color]):not(.nm-title-inp),
+select,
+textarea{
+  background:color-mix(in srgb, var(--bg) 42%, transparent) !important;
+  border:1px solid rgba(255,255,255,.08) !important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.14);
+}
+html[data-mode=light] input:not([type=range]):not([type=checkbox]):not([type=color]):not(.nm-title-inp),
+html[data-mode=light] select,
+html[data-mode=light] textarea{
+  background:rgba(255,255,255,.74) !important;
+  border-color:rgba(15,23,42,.08) !important;
+}
+.inbox-bar input{background:transparent !important;border:0 !important;box-shadow:none !important}
+
+.drawer{
+  background:color-mix(in srgb, var(--card) 74%, transparent) !important;
+  -webkit-backdrop-filter:blur(34px) saturate(175%);
+  backdrop-filter:blur(34px) saturate(175%);
+  border-left:1px solid rgba(255,255,255,.08) !important;
+  box-shadow:
+    inset 0.5px 0 0 rgba(255,255,255,.16),
+    -24px 0 60px rgba(0,0,0,.48) !important;
+}
+.drawer::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  padding:1px 0 1px 1px;
+  z-index:12;
+  pointer-events:none;
+  opacity:var(--lg-rim-a);
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.24) 0%,
+    rgba(255,255,255,.07) 45%,
+    rgba(255,255,255,.14) 100%
+  );
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+}
+html[data-mode=light] .drawer{
+  background:rgba(255,255,255,.84) !important;
+  border-left-color:rgba(15,23,42,.07) !important;
+}
+
+.toast{
+  position:relative;
+  background:color-mix(in srgb, var(--card) 70%, transparent) !important;
+  -webkit-backdrop-filter:blur(26px) saturate(175%);
+  backdrop-filter:blur(26px) saturate(175%);
+  border:1px solid rgba(255,255,255,.09) !important;
+  border-left:3px solid var(--accent) !important;
+  border-radius:14px !important;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255,255,255,.16),
+    0 14px 32px -10px rgba(0,0,0,.48) !important;
+}
+.toast::before{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  border-radius:inherit;
+  padding:1px;
+  pointer-events:none;
+  opacity:var(--lg-rim-a);
+  background:linear-gradient(
+    140deg,
+    rgba(255,255,255,.22) 0%,
+    rgba(255,255,255,.04) 55%,
+    rgba(255,255,255,.10) 100%
+  );
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+}
+.row:hover{background:color-mix(in srgb, var(--text) 4.5%, transparent) !important}
+
+/* ----- Minimal Katlanabilir Ayar Kapsülü (Sol Alt — iOS 27 Cam) ----- */
+#camAyar{
+  position:fixed;
+  left:14px;
+  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  z-index:28;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:4px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:500;
+  color:var(--text);
+  background:color-mix(in srgb, var(--card) 56%, transparent);
+  -webkit-backdrop-filter:blur(26px) saturate(175%);
+  backdrop-filter:blur(26px) saturate(175%);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255,255,255,.20),
+    0 12px 28px -12px rgba(0,0,0,.55);
+  max-width:calc(100vw - 28px);
+  flex-wrap:wrap;
+}
+#camAyar::before{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  border-radius:inherit;
+  padding:1px;
+  pointer-events:none;
+  opacity:var(--lg-rim-a);
+  background:linear-gradient(
+    140deg,
+    rgba(255,255,255,.28) 0%,
+    rgba(255,255,255,.07) 42%,
+    rgba(255,255,255,.03) 70%,
+    rgba(255,255,255,.14) 100%
+  );
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+}
+html[data-mode=light] #camAyar{
+  background:rgba(255,255,255,.78);
+  border-color:rgba(15,23,42,.07);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255,255,255,.95),
+    0 8px 24px -10px rgba(15,23,42,.20);
+}
+html[data-mode=light] #camAyar::before{
+  background:linear-gradient(140deg, rgba(255,255,255,.92) 0%, rgba(15,23,42,.05) 60%, rgba(255,255,255,.6) 100%);
+}
+#camAyar.collapsed .lg-dock-extra{display:none}
+.lg-dock-extra{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:0 8px 0 2px;
+  flex-wrap:wrap;
+}
+.lg-dock-btn{
+  width:28px;
+  height:28px;
+  padding:0;
+  border-radius:999px;
+  border:0;
+  background:transparent;
+  color:var(--text);
+  opacity:.86;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:opacity .15s ease, background .16s ease, transform .18s var(--lg-ease);
+}
+.lg-dock-btn:hover{opacity:1;background:color-mix(in srgb, var(--text) 10%, transparent)}
+.lg-dock-btn:active{transform:scale(.92)}
+.lg-sl{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:11px;
+  opacity:.9;
+  white-space:nowrap;
+}
+#camAyar input[type=range]{
+  width:64px;
+  padding:0 !important;
+  margin:0;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  accent-color:var(--accent);
+  cursor:pointer;
+}
+#camAyar select{
+  width:auto !important;
+  padding:2px 8px !important;
+  font-size:11px !important;
+  border-radius:999px !important;
+  cursor:pointer;
+  height:24px;
+}
+
+@media print{#camAyar,#lgTabPill,#lg-svg-defs,#lgBgStage{display:none !important}}
