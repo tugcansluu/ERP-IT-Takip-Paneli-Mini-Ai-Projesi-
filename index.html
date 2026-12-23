@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP & IT İş Takip Paneli</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/liquid-glass.css">
+</head>
+<body>
+
+<!-- Animasyonlu Liquid Glass Arka Plan Katmanı -->
+<div id="lgBgStage" aria-hidden="true">
+  <span class="lg-orb o1"></span>
+  <span class="lg-orb o2"></span>
+  <span class="lg-orb o3"></span>
+  <span class="lg-orb o4"></span>
+</div>
+
+<!-- Üst Bar -->
+<header class="px-4 sm:px-6 py-2.5">
+  <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-2.5">
+    <div id="logo" title="Logo yüklemek için tıkla, sıfırlamak için sağ tıkla">KD</div>
+    <div class="mr-auto min-w-0">
+      <div id="hTitle" class="font-bold text-sm sm:text-base leading-tight tracking-tight truncate">ERP & IT İş Takip Paneli</div>
+      <div id="hSub" class="text-xs opacity-75 truncate">Önceliklendirme ve odak merkezi</div>
+    </div>
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button class="btn hb" style="border-color:color-mix(in srgb,var(--accent) 45%,rgba(255,255,255,.15));background:color-mix(in srgb,var(--accent) 16%,rgba(255,255,255,.06))" onclick="openNotesHub()" title="Not Defteri — Bağımsız not oluştur ve tüm notları tam ekran oku"><i data-lucide="notebook-pen" style="color:var(--accent)"></i><span>Notlar</span><span id="hdr_nc" class="text-[10px] px-1.5 py-0.5 rounded-full hidden" style="background:var(--accent);color:#fff;line-height:1.2"></span></button>
+      <button class="btn hb" onclick="openAI()" title="AI Asistan"><i data-lucide="bot"></i><span class="hidden md:inline">AI Asistan</span></button>
+      <button class="btn hb" onclick="toggleDrawer('dsg')" title="Tasarım Stüdyosu"><i data-lucide="palette"></i><span class="hidden md:inline">Tasarım</span></button>
+      <button class="btn hb" onclick="backup()" title="Yedek Al"><i data-lucide="download"></i><span class="hidden lg:inline">Yedek Al</span></button>
+      <button class="btn hb" onclick="$('file').click()" title="Yükle"><i data-lucide="upload"></i><span class="hidden lg:inline">Yükle</span></button>
+      <button class="btn hb" onclick="resetData()" title="Tümünü Temizle"><i data-lucide="trash-2"></i><span class="hidden lg:inline">Tümünü Temizle</span></button>
+      <button class="btn hb" onclick="toggleMode()" title="Tema (Koyu/Açık)"><i data-lucide="sun-moon"></i></button>
+      <button class="btn btn-p" onclick="openTask()"><i data-lucide="plus"></i>Yeni İş</button>
+    </div>
+    <input type="file" id="file" accept=".json" class="hidden" onchange="restore(this)">
+    <input type="file" id="logoFile" accept="image/png,image/jpeg" class="hidden" onchange="setLogo(this)">
+  </div>
+</header>
+
+<!-- Ana İçerik -->
+<main class="px-4 sm:px-6 py-5 max-w-6xl w-full mx-auto relative z-[1] space-y-5">
+  <!-- KPI Kartları -->
+  <section id="kpis" class="grid grid-cols-2 md:grid-cols-4 gap-3.5"></section>
+
+  <!-- Hızlı Inbox -->
+  <section class="card inbox-bar">
+    <i data-lucide="inbox" class="shrink-0 w-4 h-4" style="color:var(--accent)"></i>
+    <input id="qi" placeholder="Yeni gelen talebi yaz, Enter ile Inbox'a park et…" onkeydown="if(event.key==='Enter')quickInbox()">
+    <span class="kbd hidden sm:inline">Enter</span>
+    <button class="btn btn-g shrink-0" onclick="quickInbox()">Inbox'a At</button>
+  </section>
+
+  <!-- Günün Top 3'ü -->
+  <section>
+    <div class="font-display font-bold text-sm mb-2.5 flex items-center gap-2">
+      <i data-lucide="star" class="w-4 h-4" style="color:var(--accent2)"></i>
+      <span>Günün Top 3'ü</span>
+      <span id="t3c" class="text-xs font-medium px-2 py-0.5 rounded-full" style="background:var(--subtle);color:var(--muted)"></span>
+    </div>
+    <div id="top3" class="grid md:grid-cols-3 gap-3.5"></div>
+  </section>
+
+  <!-- Görev Listesi & Sekmeler -->
+  <section class="card overflow-hidden" style="padding:0">
+    <div id="tabsShell" class="lg-tabs-shell"><div id="tabs" class="flex overflow-x-auto"></div><div id="lgTabPill" class="lg-tab-pill" aria-hidden="true"></div></div>
+    <div class="p-3.5 grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5 border-b" style="border-color:var(--border)">
+      <div class="search-wrap sm:col-span-2 lg:col-span-1">
+        <i data-lucide="search"></i>
+        <input id="q" placeholder="Ara: kayıt no, başlık, kişi, statü, adım, not…" oninput="render()">
+      </div>
+      <select id="fs" onchange="render()">
+        <option value="">Sistem: Tümü</option>
+        <option>Jira</option>
+        <option>eBA</option>
+        <option>Analiz/Toplantı</option>
+        <option>Diğer</option>
+      </select>
+      <select id="fst" onchange="onStatusFilter()">
+        <option value="">Statü: Tümü</option>
+        <option value="todo">Yapılacak</option>
+        <option value="doing">Çalışılıyor</option>
+        <option value="wait">Top Karşıda</option>
+        <option value="inbox">Inbox</option>
+        <option value="done">Tamamlandı</option>
+      </select>
+      <select id="fp" onchange="render()">
+        <option value="">Öncelik: Tümü</option>
+        <option value="1">P1 - Kritik</option>
+        <option value="2">P2 - Önemli</option>
+        <option value="3">P3 - Hızlı Kazanım</option>
+        <option value="4">P4 - Bekleyen</option>
+      </select>
+      <div class="text-xs self-center flex items-center gap-1.5" style="color:var(--muted)">
+        <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>Sıralama: P1→P4, yeni→eski</span>
+      </div>
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+
+<!-- Alt Bar -->
+<footer>
+  <span>Tüm veriler yalnızca bu tarayıcıda saklanır.</span>
+  <span id="fSign">Kahve Dünyası ERP & IT © 2026</span>
+</footer>
+
+<!-- Çekmece Arka Plan Karartması -->
+<div id="scrim" onclick="closeAll()"></div>
+
+<!-- Görev Çekmecesi -->
+<aside id="dt" class="drawer">
+  <div class="dh">
+    <b id="dtT" class="text-base">İş Detayı</b>
+    <button class="btn hb" onclick="closeAll()" title="Kapat"><i data-lucide="x"></i></button>
+  </div>
+  <div class="db">
+    <label class="l">Kayıt No</label>
+    <input id="f_no" placeholder="KDYT-1234, eBA-101, AN.100">
+    <label class="l flex gap-2 items-center cursor-pointer select-none">
+      <input type="checkbox" id="f_star" style="width:auto;accent-color:var(--accent2)">
+      <span>Günün Top 3'üne sabitle</span>
+    </label>
+    <label class="l">İş Başlığı *</label>
+    <input id="f_title">
+    <div class="grid grid-cols-3 gap-2.5">
+      <div>
+        <label class="l">Sistem</label>
+        <select id="f_sys"><option>Jira</option><option>eBA</option><option>Analiz/Toplantı</option><option>Diğer</option></select>
+      </div>
+      <div>
+        <label class="l">Öncelik</label>
+        <select id="f_pri"><option value="1">P1 - Kritik</option><option value="2">P2 - Önemli</option><option value="3">P3 - Hızlı Kazanım</option><option value="4">P4 - Bekleyen</option></select>
+      </div>
+      <div>
+        <label class="l">Durum</label>
+        <select id="f_st"><option value="todo">Yapılacak</option><option value="doing">Çalışılıyor</option><option value="wait">Top Karşıda</option><option value="inbox">Inbox</option><option value="done">Tamamlandı</option></select>
+      </div>
+    </div>
+    <label class="l">Kimden Geldi / İlgili Kişi & Mağaza</label>
+    <input id="f_who">
+    <label class="l">Kayıt Linki</label>
+    <input id="f_url" placeholder="https://…">
+    <div class="grid grid-cols-2 gap-2.5">
+      <div><label class="l">Oluşturulma Tarihi</label><input type="date" id="f_cr"></div>
+      <div><label class="l">SLA / Hedef Tarih</label><input type="date" id="f_sla"></div>
+    </div>
+    <label class="l">Sonraki Somut Adım</label>
+    <input id="f_next" class="next">
+    <div class="flex items-center justify-between mt-3 mb-1.5 gap-2">
+      <label class="l" style="margin:0">Detaylı Notlar & Teknik Kayıtlar</label>
+      <div class="flex items-center gap-1.5">
+        <button type="button" class="btn text-xs" style="padding:4px 8px" onclick="triggerDrawerImg()" title="Resim veya ekran görüntüsü ekle (Ctrl+V destekli)">
+          <i data-lucide="image-plus" style="width:13px;height:13px"></i>
+          <span>Resim</span>
+        </button>
+        <button type="button" class="btn text-xs note-has" style="padding:4px 9px" onclick="openNoteFromDrawer()" title="Notları tam ekranda oku ve düzenle">
+          <i data-lucide="maximize-2" style="width:13px;height:13px"></i>
+          <span>Tam Ekran</span>
+        </button>
+      </div>
+    </div>
+    <input type="file" id="f_imgFile" accept="image/*" multiple class="hidden" onchange="handleDrawerImgInput(this)">
+    <textarea id="f_notes" rows="7" placeholder="Markdown, SQL sorguları, - [ ] yapılacak maddeleri ve Ctrl+V ile ekran görüntüsü ekleyebilirsin…"></textarea>
+    <div id="f_imgStrip" class="flex gap-2 overflow-x-auto pt-2 hidden"></div>
+  </div>
+  <div class="df">
+    <button class="btn" style="color:#FB7185;margin-right:auto" id="delBtn" onclick="delTask()"><i data-lucide="trash-2"></i>Sil</button>
+    <button class="btn" onclick="askAIAbout()"><i data-lucide="sparkles"></i>AI'a Sor</button>
+    <button class="btn" onclick="closeAll()">İptal</button>
+    <button class="btn btn-p" onclick="saveTask()">Kaydet</button>
+  </div>
+</aside>
+
+<!-- Tam Ekran Not Stüdyosu -->
+<section id="noteModal" data-view="read" data-width="focus" aria-label="Tam Ekran Notlar">
+  <input type="file" id="nm_imgFile" accept="image/*" multiple class="hidden" onchange="handleImgInput(this)">
+  <div id="nm_dropOverlay" class="nm-drop-overlay">
+    <div class="w-14 h-14 rounded-2xl flex items-center justify-center" style="background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)">
+      <i data-lucide="image-plus" class="w-7 h-7"></i>
+    </div>
+    <div class="font-display font-bold text-base">Ekran görüntüsünü veya resmi buraya bırakın</div>
+    <div class="text-xs" style="color:var(--muted)">Görseller otomatik optimize edilip notun içine eklenecektir.</div>
+  </div>
+
+  <div class="nm-head">
+    <div class="flex items-center gap-2 min-w-0 mr-auto">
+      <button type="button" id="nm_sbBtn" class="btn hb shrink-0" style="padding:6px 9px" onclick="toggleNoteSidebar()" title="Not listesini aç/kapat"><i data-lucide="panel-left"></i></button>
+      <span id="nm_badges" class="flex items-center gap-1.5 shrink-0"></span>
+      <span id="nm_no" class="mono b-id shrink-0" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff"></span>
+      <h2 id="nm_title" class="font-display font-bold text-sm sm:text-base truncate" style="margin:0"></h2>
+      <input id="nm_titleInp" class="nm-title-inp hidden" placeholder="Not başlığı yaz…" oninput="onFreeNoteTitleInput()">
+      <span id="nm_status" class="text-[11px] px-2 py-0.5 rounded-full shrink-0 hidden sm:inline-flex items-center gap-1" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)">Kaydedildi</span>
+    </div>
+
+    <div class="nm-seg" role="tablist" aria-label="Görünüm modu">
+      <button type="button" id="nm_v_read" onclick="setNoteView('read')" title="Tam ekran okuma modu"><i data-lucide="book-open" style="width:14px;height:14px"></i><span>Oku</span></button>
+      <button type="button" id="nm_v_split" class="nm-split-btn" onclick="setNoteView('split')" title="Yan yana düzenle ve oku"><i data-lucide="columns-2" style="width:14px;height:14px"></i><span>Bölünmüş</span></button>
+      <button type="button" id="nm_v_edit" onclick="setNoteView('edit')" title="Tam ekran düzenleme modu"><i data-lucide="pencil" style="width:14px;height:14px"></i><span>Düzenle</span></button>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button type="button" class="btn hb" style="padding:6px 9px" onclick="stepNoteFont(-1)" title="Yazıyı küçült">A-</button>
+      <button type="button" class="btn hb" style="padding:6px 9px" onclick="stepNoteFont(1)" title="Yazıyı büyüt">A+</button>
+      <button type="button" id="nm_wbtn" class="btn hb hidden sm:inline-flex" style="padding:6px 9px" onclick="toggleNoteWidth()" title="Okuma genişliğini değiştir"><i data-lucide="move-horizontal"></i></button>
+      <button type="button" class="btn hb" style="padding:6px 9px" onclick="copyFullNote()" title="Notu kopyala"><i data-lucide="copy"></i></button>
+      <button type="button" class="btn hb" style="padding:6px 9px" onclick="downloadNoteMd()" title=".md olarak indir"><i data-lucide="download"></i></button>
+      <button type="button" class="btn hb" style="padding:6px 10px" onclick="askAIAboutNote()" title="Bu notu AI Asistan'a sor"><i data-lucide="sparkles"></i><span class="hidden xl:inline">AI'a Sor</span></button>
+      <button type="button" id="nm_delNoteBtn" class="btn hb hidden" style="padding:6px 9px;color:#FB7185" onclick="deleteCurrentFreeNote()" title="Bu serbest notu sil"><i data-lucide="trash-2"></i></button>
+      <button type="button" class="btn btn-p" style="padding:6px 12px" onclick="saveNoteNow(true)"><i data-lucide="save"></i><span>Kaydet</span></button>
+      <button type="button" class="btn hb" style="padding:6px 9px" onclick="closeNoteModal()" title="Kapat (Esc)"><i data-lucide="x"></i></button>
+    </div>
+  </div>
+
+  <!-- Görev Bağlam Şeridi -->
+  <div id="nm_ctx" class="nm-ctx"></div>
+
+  <!-- Biçimlendirme Araç Çubuğu -->
+  <div class="nm-toolbar">
+    <button type="button" class="nm-tb" onclick="mdPrefix('# ')" title="Ana Başlık">H1</button>
+    <button type="button" class="nm-tb" onclick="mdPrefix('## ')" title="Alt Başlık">H2</button>
+    <button type="button" class="nm-tb" onclick="mdPrefix('### ')" title="Bölüm Başlığı">H3</button>
+    <span class="nm-div"></span>
+    <button type="button" class="nm-tb" onclick="mdWrap('**','**','kalın metin')" title="Kalın"><b>B</b></button>
+    <button type="button" class="nm-tb" onclick="mdWrap('*','*','italik metin')" title="İtalik"><i>I</i></button>
+    <button type="button" class="nm-tb" onclick="mdWrap('~~','~~','üstü çizili')" title="Üstü çizili"><s>S</s></button>
+    <button type="button" class="nm-tb" onclick="mdWrap('==','==','vurgulu')" title="Vurgula"><i data-lucide="highlighter"></i></button>
+    <span class="nm-div"></span>
+    <button type="button" class="nm-tb" onclick="mdPrefix('- ')" title="Madde Listesi"><i data-lucide="list"></i></button>
+    <button type="button" class="nm-tb" onclick="mdPrefix('1. ')" title="Numaralı Liste"><i data-lucide="list-ordered"></i></button>
+    <button type="button" class="nm-tb" onclick="mdPrefix('- [ ] ')" title="Yapılacak Maddesi"><i data-lucide="check-square"></i><span class="hidden md:inline">Madde</span></button>
+    <span class="nm-div"></span>
+    <button type="button" class="nm-tb" onclick="mdPrefix('> ')" title="Alıntı / Not Kutusu"><i data-lucide="quote"></i></button>
+    <button type="button" class="nm-tb" onclick="mdWrap('`','`','kod')" title="Satır İçi Kod"><i data-lucide="code"></i></button>
+    <button type="button" class="nm-tb" onclick="mdInsert('\n```sql\nSELECT *\nFROM \n```\n')" title="SQL / Kod Bloğu"><i data-lucide="square-code"></i><span class="hidden md:inline">SQL / Kod</span></button>
+    <button type="button" class="nm-tb" onclick="mdInsert('\n| Alan | Değer |\n| --- | --- |\n|  |  |\n')" title="Tablo Ekle"><i data-lucide="table"></i><span class="hidden lg:inline">Tablo</span></button>
+    <button type="button" class="nm-tb" onclick="mdInsert('\n---\n')" title="Ayırıcı Çizgi"><i data-lucide="minus"></i></button>
+    <span class="nm-div"></span>
+    <button type="button" class="nm-tb" style="color:var(--accent)" onclick="triggerNoteImg()" title="Resim veya ekran görüntüsü ekle (Ctrl+V / Sürükle-Bırak)"><i data-lucide="image-plus"></i><span class="hidden sm:inline">Resim Ekle</span></button>
+    <button type="button" class="nm-tb" onclick="mdTimestamp()" title="Tarih ve saat damgası ekle"><i data-lucide="clock"></i><span class="hidden sm:inline">Tarih Damgası</span></button>
+  </div>
+
+  <!-- Editör & Okuyucu -->
+  <div class="nm-body">
+    <aside id="nm_sidebar" class="nm-sidebar" aria-label="Notlar listesi">
+      <div class="nm-sb-head">
+        <button type="button" class="btn btn-p w-full" onclick="createFreeNote()"><i data-lucide="plus"></i>Yeni Serbest Not</button>
+        <div class="search-wrap">
+          <i data-lucide="search"></i>
+          <input id="nm_sbSearch" placeholder="Notlarda veya kategorilerde ara…" oninput="renderNoteSidebar()">
+        </div>
+        <div id="nm_catChips" class="nm-cats"></div>
+        <div id="nm_catAddRow" class="hidden flex items-center gap-1.5">
+          <input id="nm_catInp" placeholder="Yeni kategori adı…" style="padding:5px 8px;font-size:12px" onkeydown="if(event.key==='Enter'){event.preventDefault();addNoteCategory()}else if(event.key==='Escape'){toggleAddCatBox(false)}">
+          <button type="button" class="btn btn-g text-xs shrink-0" style="padding:5px 9px" onclick="addNoteCategory()">Ekle</button>
+          <button type="button" class="btn text-xs shrink-0" style="padding:5px 7px" onclick="toggleAddCatBox(false)" title="İptal"><i data-lucide="x" style="width:13px;height:13px"></i></button>
+        </div>
+      </div>
+      <div id="nm_sbList" class="nm-sb-list"></div>
+    </aside>
+    <div id="nm_editPane" class="nm-pane">
+      <div id="nm_gallery" class="nm-gallery hidden"></div>
+      <div class="nm-editor-wrap">
+        <textarea id="nm_text" placeholder="Detaylı notlarını buraya yaz…&#10;&#10;İpuçları:&#10;• Ekran görüntüsünü doğrudan Ctrl+V ile yapıştırabilir veya sürükleyip bırakabilirsin&#10;• # Başlık, **kalın**, ==vurgulu==&#10;• - [ ] Yapılacak maddesi (Okuma modunda tıklanarak işaretlenebilir)&#10;• ```sql ile kod bloğu ekleyebilirsin."></textarea>
+      </div>
+    </div>
+    <div id="nm_readPane" class="nm-pane">
+      <article id="nm_preview" class="nm-reader-wrap md-view"></article>
+    </div>
+  </div>
+
+  <!-- Alt Bilgi Çubuğu -->
+  <div class="nm-foot">
+    <div id="nm_stats" class="flex items-center gap-3 flex-wrap"></div>
+    <div class="flex items-center gap-3">
+      <span class="hidden md:inline">İpucu: <span class="kbd">Ctrl+V</span> / Sürükle-Bırak ile resim ekle · <span class="kbd">Ctrl+S</span> Kaydet · <span class="kbd">Esc</span> Kapat</span>
+      <span id="nm_fsLbl" class="mono"></span>
+    </div>
+  </div>
+</section>
+
+<!-- Tam Ekran Görsel Lightbox -->
+<div id="imgLightbox" onclick="if(event.target===this||event.target.classList.contains('lb-stage'))closeLightbox()">
+  <div class="lb-head">
+    <div id="lb_title" class="font-display font-semibold text-sm truncate">Ekran Görüntüsü</div>
+    <div class="flex items-center gap-2">
+      <button type="button" class="btn hb" onclick="downloadLightboxImg()"><i data-lucide="download"></i><span>İndir</span></button>
+      <button type="button" id="lb_delBtn" class="btn hb" style="color:#FB7185" onclick="deleteLightboxImg()"><i data-lucide="trash-2"></i><span>Sil</span></button>
+      <button type="button" class="btn hb" onclick="closeLightbox()" title="Kapat (Esc)"><i data-lucide="x"></i></button>
+    </div>
+  </div>
+  <div class="lb-stage">
+    <img id="lb_img" src="" alt="Önizleme">
+  </div>
+</div>
+
+<!-- AI Çekmecesi -->
+<aside id="ai" class="drawer">
+  <div class="dh">
+    <div class="flex items-center gap-2 min-w-0">
+      <b class="text-base flex items-center gap-2 shrink-0"><i data-lucide="bot" class="w-4 h-4"></i>AI Asistan</b>
+      <span id="ai_badge" class="ai-badge hidden sm:inline-block" title="Aktif AI sağlayıcı ve modeli"></span>
+    </div>
+    <span class="flex gap-1.5 shrink-0">
+      <button class="btn hb" onclick="clearChat()" title="Sohbeti Temizle"><i data-lucide="trash-2"></i></button>
+      <button class="btn hb" onclick="closeAll()" title="Kapat"><i data-lucide="x"></i></button>
+    </span>
+  </div>
+  <div class="px-4 pt-3 space-y-2.5">
+    <details id="a_cfgBox" class="ai-cfg" ontoggle="saveAICfgOpen()">
+      <summary class="text-xs cursor-pointer font-semibold select-none flex items-center justify-between gap-2">
+        <span>Sağlayıcı ve API ayarları</span>
+        <span id="a_cfgSummary" class="mono text-[11px] font-normal truncate" style="color:var(--accent)"></span>
+      </summary>
+      <label class="l">Sağlayıcı</label>
+      <select id="a_prov" onchange="provChange()">
+        <option value="gemini">Google Gemini</option>
+        <option value="openai">OpenAI (ChatGPT)</option>
+        <option value="anthropic">Anthropic (Claude)</option>
+        <option value="openrouter">OpenRouter</option>
+        <option value="custom">Özel / Yerel (OpenAI uyumlu)</option>
+      </select>
+      <label class="l">Model</label>
+      <div class="flex gap-2">
+        <select id="a_model" onchange="modelChange()"></select>
+        <button class="btn" onclick="fetchModels()" title="Modelleri Getir"><i data-lucide="refresh-cw"></i></button>
+      </div>
+      <input id="a_custom" class="hidden mt-2" placeholder="Özel model ID" oninput="saveAI()">
+      <label class="l">API Anahtarı</label>
+      <div class="flex gap-2">
+        <input id="a_key" type="password" oninput="saveAI()">
+        <button class="btn" onclick="const k=$('a_key');k.type=k.type==='password'?'text':'password'" title="Göster/Gizle"><i data-lucide="eye"></i></button>
+      </div>
+      <div id="a_baseW" class="hidden">
+        <label class="l">Base URL</label>
+        <input id="a_base" placeholder="http://localhost:11434/v1" oninput="saveAI()">
+      </div>
+      <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t" style="border-color:var(--border)">
+        <span class="text-[11px] leading-snug" style="color:var(--muted)">Anahtar yalnızca bu tarayıcıda saklanır, yedeklere girmez.</span>
+        <button type="button" class="btn btn-g text-xs shrink-0" onclick="saveAISettingsManual()"><i data-lucide="save" style="width:13px;height:13px"></i>Ayarları Kaydet</button>
+      </div>
+    </details>
+    <label class="text-xs flex gap-2 items-center cursor-pointer select-none">
+      <input type="checkbox" id="a_ctx" style="width:auto;accent-color:var(--accent)" checked onchange="saveAI()">
+      <span>Mevcut iş listemi bağlam olarak gönder</span>
+    </label>
+    <div class="flex flex-wrap gap-1.5">
+      <button class="btn text-xs" onclick="quickQ('Bugün neye odaklanayım?')">Bugün neye odaklanayım?</button>
+      <button class="btn text-xs" onclick="quickQ('SLA geçenleri özetle')">SLA geçenleri özetle</button>
+      <button class="btn text-xs" onclick="quickQ('Top Karşıda için hatırlatma taslağı hazırla')">Top Karşıda için hatırlatma taslağı</button>
+    </div>
+  </div>
+  <div id="chat" class="db"></div>
+  <div class="df">
+    <textarea id="a_in" rows="2" placeholder="Sorunu yaz…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI()}"></textarea>
+    <button id="a_cancel" class="btn hidden" onclick="abortAI()">İptal Et</button>
+    <button class="btn btn-p" onclick="sendAI()">Gönder</button>
+  </div>
+</aside>
+
+<!-- Tasarım Stüdyosu -->
+<aside id="dsg" class="drawer">
+  <div class="dh">
+    <b class="text-base flex items-center gap-2"><i data-lucide="palette" class="w-4 h-4"></i>Canlı Tasarım Stüdyosu</b>
+    <button class="btn hb" onclick="closeAll()" title="Kapat"><i data-lucide="x"></i></button>
+  </div>
+  <div class="db">
+    <label class="l">Hazır temalar</label>
+    <div id="packs" class="flex flex-wrap gap-2"></div>
+    <label class="l">Renkler</label>
+    <div id="pickers" class="grid grid-cols-2 gap-2.5"></div>
+    <label class="l">Panel başlığı</label>
+    <input id="d_title" oninput="dsgText()">
+    <label class="l">Alt başlık</label>
+    <input id="d_sub" oninput="dsgText()">
+    <label class="l">Alt bar imzası</label>
+    <input id="d_sign" oninput="dsgText()">
+    <div class="flex gap-2 mt-3">
+      <button class="btn" onclick="$('logoFile').click()"><i data-lucide="image"></i>Logo yükle</button>
+      <button class="btn" onclick="resetLogo()">Logoyu sıfırla</button>
+    </div>
+    <label class="l flex gap-2 items-center cursor-pointer select-none">
+      <input type="checkbox" id="d_pat" style="width:auto;accent-color:var(--accent)" onchange="dsgText()">
+      <span>Arka plan desenini göster</span>
+    </label>
+    <label class="l flex gap-2 items-center cursor-pointer select-none">
+      <input type="checkbox" id="d_fx" style="width:auto;accent-color:var(--accent)" onchange="dsgText()">
+      <span>Animasyon ve efektler</span>
+    </label>
+    <label class="l">Köşe yuvarlaklığı: <span id="d_rv"></span>px</label>
+    <input type="range" id="d_r" min="4" max="24" oninput="dsgText()" style="accent-color:var(--accent)">
+    <label class="l">Liste yoğunluğu</label>
+    <select id="d_den" onchange="dsgText()">
+      <option value="loose">Ferah</option>
+      <option value="tight">Sıkışık</option>
+    </select>
+    <div class="flex flex-wrap gap-2 mt-4 pt-3 border-t" style="border-color:var(--border)">
+      <button class="btn" onclick="copyTheme()">Tema Kodunu Kopyala</button>
+      <button class="btn" onclick="pasteTheme()">Tema Kodu Yapıştır</button>
+      <button class="btn" onclick="resetDesign()">Varsayılana Dön</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Onay Modalı -->
+<div id="modal" class="modal">
+  <div class="card max-w-sm w-[92%] space-y-4">
+    <p id="mTxt" class="text-sm leading-relaxed"></p>
+    <div class="flex justify-end gap-2">
+      <button class="btn" onclick="mClose(false)">Vazgeç</button>
+      <button class="btn btn-p" onclick="mClose(true)">Onayla</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bildirimler -->
+<div id="toasts"></div>
+
+<!-- Gerçek Optik Kırılma (Snell Displacement + RGB Dispersion) SVG Filtreleri -->
+<svg id="lg-svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs id="lg-defs-root">
+    <!-- 1. Sekme Çubuğu Kayan Baloncuk (#lgTabPill) -->
+    <filter id="lg-f-pill" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="200" height="44" color-interpolation-filters="sRGB">
+      <feImage id="lg-map-pill" x="0" y="0" width="200" height="44" preserveAspectRatio="none" result="disp"/>
+      <feDisplacementMap class="lg-dr" in="SourceGraphic" in2="disp" scale="38" xChannelSelector="R" yChannelSelector="G" result="dR"/>
+      <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR"/>
+      <feDisplacementMap class="lg-dg" in="SourceGraphic" in2="disp" scale="30" xChannelSelector="R" yChannelSelector="G" result="dG"/>
+      <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cG"/>
+      <feDisplacementMap class="lg-db" in="SourceGraphic" in2="disp" scale="22" xChannelSelector="R" yChannelSelector="G" result="dB"/>
+      <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cB"/>
+      <feBlend in="cR" in2="cG" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="cB" mode="screen"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Minimal Katlanabilir Cam Ayar Kapsülü (varsayılan: tek ikon) -->
+<div id="camAyar" class="collapsed" role="region" aria-label="Liquid Glass Ayarları">
+  <button type="button" id="lgDockToggle" class="lg-dock-btn" title="Kırılma ve cam ayarlarını aç/kapat" aria-label="Cam ayarlarını aç veya kapat">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+  </button>
+  <div class="lg-dock-extra">
+    <label class="lg-sl" title="Tüm cam kenarlarının kırılma şiddeti">Kırılma<input type="range" id="lgRefrRange" min="10" max="58" value="30"></label>
+    <label class="lg-sl" title="RGB renk ayrışması (prizma)">RGB<input type="range" id="lgDispRange" min="0" max="16" value="8"></label>
+    <label class="lg-sl" title="Kart cam yoğunluğu">Cam<input type="range" id="lgOpacityRange" min="12" max="88" value="34"></label>
+    <select id="lgBgSelect" aria-label="Arka plan tonu"></select>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/liquid-glass.js"></script>
+</body>
+</html>

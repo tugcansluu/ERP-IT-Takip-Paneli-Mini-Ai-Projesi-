@@ -1,0 +1,6 @@
+# Sistem dosyalari
+.DS_Store
+Thumbs.db
+
+# Kisisel yedek dosyalari (public repoya yanlislikla yuklenmesin)
+is-takip-yedek-*.json
